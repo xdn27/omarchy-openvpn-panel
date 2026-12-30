@@ -71,6 +71,8 @@
   "error.bad-mtu": "Enter a size from 576 to 1500, or leave it empty.",
   "back": "Back",
   "flows": "See flows",
+  "flows.pin": "Keep on screen",
+  "flows.unpin": "Remove from screen",
   "flows.apps": "APPS",
   "flows.path": "PATH",
   "flows.destinations": "DESTINATIONS",

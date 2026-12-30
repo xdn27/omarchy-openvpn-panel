@@ -9,6 +9,7 @@
 - Pointing at a node lights only its flows and shows address, port and speed.
 - The 6 busiest apps and 8 busiest destinations; the rest become "others". Loopback and local container traffic is hidden.
 - Updated every second, only while the page is open. No history is kept.
+- A button beside Back keeps the picture on screen in a small window that can be moved and resized, like a video's picture-in-picture.
 - With the VPN down everything shows as direct. With animations off the picture is still, and still updates.
 - Destination names: listed domains first, then reverse DNS; the address when there is none.
 
@@ -26,4 +27,5 @@ Needing root. Sampling while the page is closed. A slow DNS answer holding up th
 ## Builder's calls
 - One long-running helper prints a JSON line a second, so rates are differences between its own samples.
 - The path is decided by the interface the kernel routes the address through.
+- The small window carries the title Omarchy's own picture-in-picture rule looks for, so it floats and is pinned without any Hyprland settings of ours. It shows fewer rows, at half the frame rate.
 - Reverse DNS asks the system's resolver, only while the page is open; the README says so.

@@ -59,7 +59,7 @@ test("both languages have the same strings, and every string that is used", () =
     for (const text of [...forms(id[key]), ...forms(en[key])]) assert.deepEqual(text.match(/%\d/g), forms(en[key])[0].match(/%\d/g), key)
   const codes = [...read("bin/vpn.py").matchAll(/Failure\("([a-z0-9-]+)"/g), ...read("bin/vpn.py").matchAll(/return "([a-z-]+)"$/gm)].map((m) => m[1])
   for (const code of codes) if (!["login", "cancelled"].includes(code)) assert.ok(en["error." + code], code)
-  for (const file of ["Card.qml", "Service.qml", "BarWidget.qml", "FlowView.qml"])
+  for (const file of ["Card.qml", "Service.qml", "BarWidget.qml", "FlowView.qml", "FlowPip.qml"])
     for (const [call] of read(file).matchAll(/strings\.tn?\((?:[^()]|\([^()]*\))*\)/g))
       for (const [, key] of call.matchAll(/"([a-z][A-Za-z.]*[A-Za-z])"/g))
         if (key.includes(".") || /^strings\.tn?\("/.test(call) && call.includes(`("${key}"`)) assert.ok(en[key] || /^(state|error|flows)$/.test(key), `${file}: ${key}`)

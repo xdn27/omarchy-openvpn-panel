@@ -19,6 +19,8 @@ Scope {
   // The newest sample of what is connected, kept only while someone looks.
   property int flowViewers: 0
   property var flows: null
+  // Whether the flows stay on screen in a window of their own.
+  property bool pip: false
 
   // What is under way. Leaving is allowed while connecting, so it has a process of its own.
   property string busyUuid: ""
@@ -187,6 +189,11 @@ Scope {
     onExited: if (root.flowViewers > 0) { root.flows = { ok: false }; resample.start() }
   }
   Timer { id: resample; interval: 3000; onTriggered: sampler.running = Qt.binding(function() { return root.flowViewers > 0 }) }
+
+  LazyLoader {
+    active: root.pip
+    FlowPip { service: root; onCloseRequested: root.pip = false }
+  }
 
   // NetworkManager says when something changed, so nothing polls while all is quiet.
   Process {

@@ -50,7 +50,8 @@ function places(nodes) {
   return found
 }
 
-function build(sample, names, previous) {
+// limits, when given, holds how many apps and destinations there is room for.
+function build(sample, names, previous, limits) {
   if (!sample || !sample.ok || !Array.isArray(sample.flows)) return empty()
   var old = previous || empty(), scores = {}, apps = {}, dests = {}
   var flows = sample.flows.filter(usable).map(function(flow) {
@@ -76,8 +77,8 @@ function build(sample, names, previous) {
   function side(app) { return app.vpn ? (app.direct ? 1 : 0) : 2 }
   function pathIndex(dest) { return PATHS.indexOf(dest.path) }
   var appPlaces = places(old.apps), destPlaces = places(old.dests)
-  var shownApps = arrange(choose(list(apps), appPlaces, scores, MAX_APPS), appPlaces, side)
-  var shownDests = arrange(choose(list(dests), destPlaces, scores, MAX_DESTS), destPlaces, pathIndex)
+  var shownApps = arrange(choose(list(apps), appPlaces, scores, limits ? limits.apps : MAX_APPS), appPlaces, side)
+  var shownDests = arrange(choose(list(dests), destPlaces, scores, limits ? limits.dests : MAX_DESTS), destPlaces, pathIndex)
 
   // What does not fit is gathered at the foot of its group, so every flow still has somewhere to go.
   var keptApps = places(shownApps), keptDests = places(shownDests), moreApps = null, moreDests = {}
@@ -133,6 +134,8 @@ function lit(graph, id) {
   })
   return Object.keys(found).length > 0 ? found : null
 }
+
+function busy(graph) { return graph.links.some(function(link) { return link.up + link.down > 0 }) }
 
 function byId(list, id) {
   for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]

@@ -46,6 +46,7 @@ ShellRoot {
     property string errorDetail: ""
     property var changed: ({})
     property var flows: null
+    property bool pip: false
     function watchFlows(watching) {}
     signal loginNeeded(string uuid)
     signal imported(string uuid)

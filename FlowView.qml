@@ -9,10 +9,17 @@ import "Flows.js" as Flows
 Item {
   id: root
 
+  property var service: null
+  // Sampling runs only while this is on screen.
+  property bool active: false
+  // For the small window: fewer rows, no headings, and half the frames.
+  property bool compact: false
+  property var watched: null
   property var graph: Flows.empty()
-  property bool failed: false
-  property bool tunnel: false
-  property bool moving: true
+  readonly property bool failed: service !== null && service.flows !== null && service.flows.ok !== true
+  readonly property bool tunnel: (service !== null && service.profiles.some(function(profile) { return profile.state === "connected" }))
+    || graph.flows.some(function(flow) { return flow.path === "vpn" })
+  readonly property bool moving: active && !Style.reduceMotion && Flows.busy(graph)
   property color foreground: Commons.Color.popups.text
 
   // The pointer decides; without one, the keyboard.
@@ -28,6 +35,34 @@ Item {
   readonly property int glide: Style.duration(250)
 
   implicitHeight: column.implicitHeight
+
+  function follow() {
+    var next = active ? service : null
+    if (watched === next) return
+    if (watched) watched.watchFlows(false)
+    watched = next
+    graph = Flows.empty()
+    if (watched) watched.watchFlows(true)
+  }
+  function advance(seconds) {
+    for (var i = 0; i < wires.count; i++) {
+      var wire = wires.itemAt(i)
+      if (wire) wire.advance(Math.min(0.1, seconds))
+    }
+  }
+
+  onActiveChanged: follow()
+  onServiceChanged: follow()
+  Component.onCompleted: follow()
+  Component.onDestruction: if (watched) watched.watchFlows(false)
+
+  Connections {
+    target: root.watched
+    function onFlowsChanged() {
+      if (root.watched.flows) root.graph = Flows.build(root.watched.flows, Flows.listedNames(root.watched.profiles), root.graph,
+        root.compact ? { apps: 5, dests: 6 } : null)
+    }
+  }
 
   function ids(nodes) { return nodes.map(function(node) { return node.id }) }
   function rowOf(nodes, id) { return nodes.findIndex(function(node) { return node.id === id }) }
@@ -210,15 +245,8 @@ Item {
     }
   }
 
-  FrameAnimation {
-    running: root.moving && root.visible && !Style.reduceMotion && root.graph.links.length > 0
-    onTriggered: {
-      for (var i = 0; i < wires.count; i++) {
-        var wire = wires.itemAt(i)
-        if (wire) wire.advance(Math.min(0.1, frameTime))
-      }
-    }
-  }
+  FrameAnimation { running: root.moving && !root.compact; onTriggered: root.advance(frameTime) }
+  Timer { running: root.moving && root.compact; interval: 33; repeat: true; onTriggered: root.advance(interval / 1000) }
 
   Column {
     id: column
@@ -227,6 +255,7 @@ Item {
 
     Item {
       width: parent.width
+      visible: !root.compact
       height: heading.implicitHeight
       Heading { id: heading; width: root.side - Style.space(18); horizontalAlignment: Text.AlignRight; text: strings.t("flows.apps") }
       Heading { anchors.horizontalCenter: parent.horizontalCenter; text: strings.t("flows.path") }
@@ -307,6 +336,7 @@ Item {
 
     // Always two lines high, so pointing at something moves nothing.
     Label {
+      visible: !root.compact || root.failed || root.graph.flows.length === 0
       width: parent.width
       height: Math.ceil(2 * lineMetrics.height)
       font.pixelSize: Style.font.caption

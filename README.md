@@ -10,7 +10,7 @@ An Omarchy bar widget that takes an `.ovpn` file to a working VPN: import it, lo
 - **An honest status.** “Connected” appears only when NetworkManager says the tunnel is up, not while it is still trying.
 - **Errors that say what to do.** A rejected password and a server that does not answer are told apart. A rejected password is never sent a second time.
 - **Choose what uses the VPN.** Everything, or only the addresses, networks and domains you list.
-- **See flows.** A live picture of which app talks to what, and whether it goes through the VPN or straight out. Dots move with the data; more traffic is faster and thicker.
+- **See flows.** A live picture of which app talks to what, and whether it goes through the VPN or straight out. Dots move with the data; more traffic is faster and thicker. The button beside **Back** keeps it on screen in a small window, on every workspace.
 - **Packet size**, for networks where pages hang behind a VPN, such as phone hotspots.
 - English and Indonesian; follows the Omarchy language setting live.
 

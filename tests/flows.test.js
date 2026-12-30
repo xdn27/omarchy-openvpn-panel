@@ -72,3 +72,17 @@ test("rates are read in steps a person knows", () => {
   assert.equal(call("level", 0), 0)
   assert.ok(call("level", 1e6) > call("level", 1e4) && call("level", 1e12) === 1)
 })
+
+test("a small picture shows fewer rows and loses no flow", () => {
+  const flows = []
+  for (let i = 0; i < 12; i++) flows.push(flow("app" + i, i % 2 ? "vpn" : "direct", "10.0.0." + i, i * 1000, 0))
+  const graph = call("build", sample(...flows), {}, null, { apps: 5, dests: 6 })
+  assert.equal(graph.apps.length, 6)
+  assert.equal(graph.dests.length, 8)
+  assert.equal(graph.flows.length, 12)
+})
+
+test("motion is needed only while something moves", () => {
+  assert.equal(call("busy", call("build", sample(flow("a", "vpn", "1", 0, 0)), {}, null)), false)
+  assert.equal(call("busy", call("build", sample(flow("a", "vpn", "1", 0, 9)), {}, null)), true)
+})

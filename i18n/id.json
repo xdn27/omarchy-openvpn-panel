@@ -71,6 +71,8 @@
   "error.bad-mtu": "Isi ukuran 576 sampai 1500, atau kosongkan.",
   "back": "Kembali",
   "flows": "Lihat alur",
+  "flows.pin": "Tampilkan terus di layar",
+  "flows.unpin": "Hapus dari layar",
   "flows.apps": "APLIKASI",
   "flows.path": "JALUR",
   "flows.destinations": "TUJUAN",
