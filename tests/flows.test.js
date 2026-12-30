@@ -86,3 +86,34 @@ test("motion is needed only while something moves", () => {
   assert.equal(call("busy", call("build", sample(flow("a", "vpn", "1", 0, 0)), {}, null)), false)
   assert.equal(call("busy", call("build", sample(flow("a", "vpn", "1", 0, 9)), {}, null)), true)
 })
+
+test("a flow that ended stays for five seconds, marked and at rest", () => {
+  const kept = flow("a", "vpn", "1", 900, 900), gone = flow("b", "vpn", "2", 5, 5)
+  const first = call("build", sample(kept, gone), {}, null, null, 1000)
+  assert.ok(first.apps.every((node) => !node.ended))
+  const second = call("build", sample(kept), {}, first, null, 2000)
+  const third = call("build", sample(kept), {}, second, null, 5900)
+  for (const graph of [second, third]) {
+    assert.deepEqual(graph.apps.map((node) => [node.id, node.ended]), [["a:a", false], ["a:b", true]])
+    assert.deepEqual(graph.links.map((link) => [link.id, link.ended]),
+      [["a:a>p:vpn", false], ["p:vpn>d:vpn:1", false], ["a:b>p:vpn", true], ["p:vpn>d:vpn:2", true]])
+    assert.equal(graph.links[2].up, 0)
+  }
+  assert.deepEqual(ids(call("build", sample(kept), {}, third, null, 6000).apps), ["a:a"])
+})
+
+test("a flow that comes back is live again", () => {
+  const first = call("build", sample(flow("a", "vpn", "1", 5, 5)), {}, null, null, 1000)
+  const second = call("build", sample(), {}, first, null, 2000)
+  const third = call("build", sample(flow("a", "vpn", "1", 7, 0)), {}, second, null, 3000)
+  assert.equal(third.flows.length, 1)
+  assert.equal(third.apps[0].ended, false)
+  assert.equal(call("build", sample(), {}, third, null, 7000).apps[0].ended, true)
+})
+
+test("a flow that ended is not crowded out by connections at rest", () => {
+  const idle = []
+  for (let i = 0; i < 12; i++) idle.push(flow("app" + i, "direct", "10.0.0." + i))
+  const first = call("build", sample(...idle, flow("curl", "vpn", "1", 1, 0)), {}, null, null, 1000)
+  assert.ok(ids(call("build", sample(...idle), {}, first, null, 5000).dests).includes("d:vpn:1"))
+})

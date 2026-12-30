@@ -82,6 +82,7 @@
   "flows.system": "Sistem",
   "flows.others": {"other": "%1 lainnya"},
   "flows.unknown": "kecepatan tidak dapat diukur (UDP)",
+  "flows.ended": "baru saja",
   "flows.waiting": "Membaca koneksi…",
   "flows.none": "Belum ada yang terhubung saat ini.",
   "flows.hint": "Titik ke kanan berarti unggah, ke kiri unduh. Garis putus-putus: kecepatan tidak diketahui. Sorot sesuatu untuk melihat alurnya.",

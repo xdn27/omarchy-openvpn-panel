@@ -18,7 +18,7 @@ Item {
   property var graph: Flows.empty()
   readonly property bool failed: service !== null && service.flows !== null && service.flows.ok !== true
   readonly property bool tunnel: (service !== null && service.profiles.some(function(profile) { return profile.state === "connected" }))
-    || graph.flows.some(function(flow) { return flow.path === "vpn" })
+    || graph.flows.some(function(flow) { return flow.path === "vpn" && !flow.ended })
   readonly property bool moving: active && !Style.reduceMotion && Flows.busy(graph)
   property color foreground: Commons.Color.popups.text
 
@@ -60,7 +60,7 @@ Item {
     target: root.watched
     function onFlowsChanged() {
       if (root.watched.flows) root.graph = Flows.build(root.watched.flows, Flows.listedNames(root.watched.profiles), root.graph,
-        root.compact ? { apps: 5, dests: 6 } : null)
+        root.compact ? { apps: 5, dests: 6 } : null, Date.now())
     }
   }
 
@@ -73,6 +73,8 @@ Item {
     var nodes = id.charAt(0) === "a" ? graph.apps : graph.dests
     return middleLine + (Math.max(0, rowOf(nodes, id)) + 0.5 - nodes.length / 2) * rowHeight
   }
+  // What just ended stays for a moment, faint.
+  function fade(info, base) { return info && info.ended ? 0.45 : base }
   function shade(id, base) { return lit === null ? base : (lit[id] ? 1 : 0.12) }
   function rateText(bytes) {
     var parts = Flows.rate(bytes)
@@ -89,7 +91,7 @@ Item {
     if (node.address && node.address !== node.label) parts.push(node.address)
     if (node.ports && node.ports.length > 0) parts.push(node.ports.slice(0, 3).join(", "))
     if (node.id.charAt(0) === "d") parts.push(strings.t("flows." + node.path))
-    parts.push(node.measured ? "↑ " + rateText(node.up) + "  ↓ " + rateText(node.down) : strings.t("flows.unknown"))
+    parts.push(node.ended ? strings.t("flows.ended") : node.measured ? "↑ " + rateText(node.up) + "  ↓ " + rateText(node.down) : strings.t("flows.unknown"))
     return parts.join(" · ")
   }
 
@@ -117,7 +119,7 @@ Item {
     height: root.rowHeight
     x: leading ? 0 : root.width - width
     y: root.yOf(modelData) - height / 2
-    opacity: root.shade(modelData, 1)
+    opacity: root.shade(modelData, root.fade(info, 1))
     activeFocusOnTab: true
     onActiveFocusChanged: {
       if (activeFocus) root.focused = modelData
@@ -154,11 +156,11 @@ Item {
       }
       Label {
         width: parent.width
-        visible: node.info !== null && node.info.measured && node.info.up + node.info.down > 0
+        visible: node.info !== null && (node.info.ended || node.info.up + node.info.down > 0)
         horizontalAlignment: node.leading ? Text.AlignRight : Text.AlignLeft
         font.pixelSize: Style.font.caption
         opacity: 0.7
-        text: visible ? "↑ " + root.rateText(node.info.up) + "  ↓ " + root.rateText(node.info.down) : ""
+        text: !visible ? "" : node.info.ended ? strings.t("flows.ended") : "↑ " + root.rateText(node.info.up) + "  ↓ " + root.rateText(node.info.down)
       }
     }
     HoverHandler {
@@ -206,7 +208,7 @@ Item {
     property real downPhase: 0.6
 
     anchors.fill: parent
-    opacity: root.shade(modelData, vpn ? 1 : 0.7)
+    opacity: root.shade(modelData, root.fade(info, vpn ? 1 : 0.7))
     Behavior on y1 { NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
     Behavior on y2 { NumberAnimation { duration: root.glide; easing.type: Easing.OutCubic } }
     Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }

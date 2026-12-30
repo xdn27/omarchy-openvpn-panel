@@ -8,7 +8,7 @@
 - The VPN path has the accent color and a heavier line; direct is dimmer. Never color alone.
 - Pointing at a node lights only its flows and shows address, port and speed.
 - The 6 busiest apps and 8 busiest destinations; the rest become "others". Loopback and local container traffic is hidden.
-- Updated every second, only while the page is open. No history is kept.
+- Updated every second, only while the page is open. A flow that ended stays for five seconds, faint and marked "just now"; no other history is kept.
 - A button beside Back keeps the picture on screen in a small window that can be moved and resized, like a video's picture-in-picture.
 - With the VPN down everything shows as direct. With animations off the picture is still, and still updates.
 - Destination names: listed domains first, then reverse DNS; the address when there is none.

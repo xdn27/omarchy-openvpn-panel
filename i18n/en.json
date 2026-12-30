@@ -82,6 +82,7 @@
   "flows.system": "System",
   "flows.others": {"one": "%1 other", "other": "%1 others"},
   "flows.unknown": "speed cannot be measured (UDP)",
+  "flows.ended": "just now",
   "flows.waiting": "Looking at the connections…",
   "flows.none": "Nothing is connected right now.",
   "flows.hint": "Dots to the right are uploads, to the left downloads. Dashed: speed unknown. Point at something to follow its flow.",

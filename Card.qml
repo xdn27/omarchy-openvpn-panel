@@ -61,6 +61,13 @@ FocusScope {
     root.forceActiveFocus()
   }
 
+  function openFlows() {
+    if (!profile) return
+    if (page === "login") leaveLogin()
+    removal.opened = false
+    page = "flows"
+  }
+
   function leaveFlows() {
     page = "main"
     root.forceActiveFocus()
@@ -463,7 +470,7 @@ FocusScope {
       Action {
         visible: root.profile !== null
         text: strings.t("flows")
-        onClicked: root.page = "flows"
+        onClicked: root.openFlows()
       }
       Item { Layout.fillWidth: true }
       Action {

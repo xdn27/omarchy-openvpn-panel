@@ -76,4 +76,12 @@ FloatingWindow {
       }
     }
   }
+
+  // The picture-in-picture rule takes the window's own border away; this is the one panels have.
+  BorderSurface {
+    anchors.fill: parent
+    color: "transparent"
+    radius: Style.cornerRadius
+    borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
+  }
 }

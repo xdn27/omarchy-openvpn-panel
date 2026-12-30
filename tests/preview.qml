@@ -28,6 +28,7 @@ ShellRoot {
     { name: "delete", profiles: [office], remove: true },
     { name: "flows", profiles: [office], flows: traffic, wide: true },
     { name: "flows-lit", profiles: [office], flows: traffic, wide: true, point: "a:ssh" },
+    { name: "flows-ended", profiles: [office], flows: traffic, wide: true, after: { ok: true, paths: traffic.paths, flows: traffic.flows.filter(function(flow) { return flow.app !== "ssh" && flow.app !== "spotify" }) } },
     { name: "flows-off", profiles: [other({ state: "disconnected" })], flows: { ok: true, flows: traffic.flows.filter(function(flow) { return flow.path === "direct" }), paths: traffic.paths }, wide: true },
     { name: "flows-failed", profiles: [office], flows: { ok: false }, wide: true }
   ]
@@ -93,6 +94,7 @@ ShellRoot {
       if (scene.wide) {
         root.card.page = "flows"
         service.flowsChanged()
+        if (scene.after) service.flows = scene.after
         if (scene.point) root.card.pointAt(scene.point)
       }
       if (scene.remove) root.card.askRemoval()

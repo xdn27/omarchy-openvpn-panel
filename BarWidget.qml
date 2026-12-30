@@ -25,6 +25,13 @@ Panel {
     open()
   }
 
+  // Straight to the flows, or away when they are already showing.
+  function toggleFlows() {
+    if (opened && card.page === "flows") { close(); return }
+    if (!opened) open()
+    card.openFlows()
+  }
+
   onOpenedChanged: {
     if (!service) return
     if (opened) service.cardOpened()
@@ -52,7 +59,10 @@ Panel {
     active: root.alert
     dimmed: root.overall !== "connected" && !root.alert
     tooltipText: strings.t("tooltip").arg(strings.t(root.alert ? "state.failed" : "state." + root.overall))
-    onPressed: root.toggle()
+    onPressed: function(mouseButton) {
+      if (mouseButton === Qt.RightButton) root.toggleFlows()
+      else root.toggle()
+    }
   }
 
   KeyboardPanel {

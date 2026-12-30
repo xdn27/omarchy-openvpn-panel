@@ -3,11 +3,13 @@
 // Turns samples from flows.py into a picture: apps, paths, destinations, and links between them.
 var MAX_APPS = 6
 var MAX_DESTS = 8
+// How long a flow that ended stays in the picture, in milliseconds.
+var LINGER = 5000
 var PATHS = ["vpn", "direct"]
-// Enough to stand above a connection at rest: UDP may be busy, but nobody can tell.
+// Enough to stand above a connection at rest: UDP may be busy, but nobody can tell. Also for what just ended.
 var UNKNOWN_SCORE = 500
 
-function empty() { return { ok: false, apps: [], paths: [], dests: [], links: [], flows: [], scores: {} } }
+function empty() { return { ok: false, apps: [], paths: [], dests: [], links: [], flows: [], scores: {}, seen: {} } }
 
 function usable(flow) {
   return flow && typeof flow.app === "string" && typeof flow.address === "string" && PATHS.indexOf(flow.path) !== -1
@@ -22,7 +24,23 @@ function listedNames(profiles) {
   return names
 }
 
+// The flows of this sample and those that ended a moment ago, each with when it was last there.
+function remember(flows, seen, now) {
+  var next = {}
+  flows.forEach(function(flow) {
+    next[[flow.app, flow.path, flow.address, flow.port, flow.proto].join("|")] = { flow: Object.assign({}, flow, { ended: false }), at: now }
+  })
+  for (var key in seen) {
+    if (next[key] || now - seen[key].at >= LINGER) continue
+    var last = seen[key].flow, rest = typeof last.up === "number" ? 0 : null
+    next[key] = { flow: Object.assign({}, last, { ended: true, up: rest, down: rest }), at: seen[key].at }
+  }
+  return next
+}
+
 function add(into, flow) {
+  // A node or link has ended when all that goes through it has.
+  into.ended = into.ended !== false && flow.ended
   if (typeof flow.up !== "number" || typeof flow.down !== "number") return
   into.up += flow.up
   into.down += flow.down
@@ -50,11 +68,13 @@ function places(nodes) {
   return found
 }
 
-// limits, when given, holds how many apps and destinations there is room for.
-function build(sample, names, previous, limits) {
+// now is in milliseconds. limits, when given, holds how many apps and destinations there is room for.
+function build(sample, names, previous, limits, now) {
   if (!sample || !sample.ok || !Array.isArray(sample.flows)) return empty()
   var old = previous || empty(), scores = {}, apps = {}, dests = {}
-  var flows = sample.flows.filter(usable).map(function(flow) {
+  var seen = remember(sample.flows.filter(usable), old.seen, now || 0)
+  var flows = Object.keys(seen).map(function(key) {
+    var flow = seen[key].flow
     return Object.assign({}, flow, { from: "a:" + flow.app, to: "d:" + flow.path + ":" + flow.address })
   })
 
@@ -67,7 +87,7 @@ function build(sample, names, previous, limits) {
     if (dest.ports.indexOf(port) === -1) dest.ports.push(port)
     ;[app, dest].forEach(function(node) {
       add(node, flow)
-      var rate = typeof flow.up === "number" ? flow.up + flow.down : UNKNOWN_SCORE
+      var rate = !flow.ended && typeof flow.up === "number" ? flow.up + flow.down : UNKNOWN_SCORE
       scores[node.id] = (scores[node.id] || 0) + rate
     })
   })
@@ -121,7 +141,7 @@ function build(sample, names, previous, limits) {
     var total = totals[path] || {}
     return { id: "p:" + path, path: path, up: Number(total.up) || 0, down: Number(total.down) || 0, measured: true }
   })
-  return { ok: true, apps: shownApps, paths: paths, dests: destNodes, links: links, flows: flows, scores: scores }
+  return { ok: true, apps: shownApps, paths: paths, dests: destNodes, links: links, flows: flows, scores: scores, seen: seen }
 }
 
 // What lights up with a node: null when nothing is picked out.
