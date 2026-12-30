@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "xdn27.openvpn-panel",
   "name": "OpenVPN Panel",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "xdn27",
   "license": "MIT",
   "description": "Set up an OpenVPN connection from its .ovpn file, log in, and choose what goes through it",
