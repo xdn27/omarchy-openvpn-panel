@@ -62,7 +62,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: card
-    contentWidth: panel.fittedContentWidth(Style.space(400))
+    contentWidth: panel.fittedContentWidth(Style.space(card.page === "flows" ? 700 : 400))
     contentHeight: panel.fittedContentHeight(card.implicitHeight)
     onVisibleChanged: if (!visible) card.reset()
 

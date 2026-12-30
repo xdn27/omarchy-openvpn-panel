@@ -13,7 +13,7 @@
 - Destination names: listed domains first, then reverse DNS; the address when there is none.
 
 ## Limits
-Per-connection speed exists for TCP only; UDP flows show without a number. Path totals come from the interfaces and are complete. Processes of other users have no name.
+Per-connection speed exists for TCP only; UDP flows show without a number. Path totals come from the interfaces and include UDP; the direct total is the real network minus the tunnel it carries, so it is approximate. Processes of other users have no name.
 
 ## Must not happen
 Needing root. Sampling while the page is closed. A slow DNS answer holding up the picture. Names from DNS rendered as markup.

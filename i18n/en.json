@@ -68,5 +68,20 @@
   "error.ipv6": "Only IPv4 addresses are supported here.",
   "error.everything": "To send everything through the VPN, choose “Everything”.",
   "error.no-such-domain": "That domain was not found.",
-  "error.bad-mtu": "Enter a size from 576 to 1500, or leave it empty."
+  "error.bad-mtu": "Enter a size from 576 to 1500, or leave it empty.",
+  "back": "Back",
+  "flows": "See flows",
+  "flows.apps": "APPS",
+  "flows.path": "PATH",
+  "flows.destinations": "DESTINATIONS",
+  "flows.vpn": "VPN",
+  "flows.direct": "Direct",
+  "flows.off": "Not connected",
+  "flows.system": "System",
+  "flows.others": {"one": "%1 other", "other": "%1 others"},
+  "flows.unknown": "speed cannot be measured (UDP)",
+  "flows.waiting": "Looking at the connections…",
+  "flows.none": "Nothing is connected right now.",
+  "flows.hint": "Dots to the right are uploads, to the left downloads. Dashed: speed unknown. Point at something to follow its flow.",
+  "error.flows": "The connections could not be read."
 }

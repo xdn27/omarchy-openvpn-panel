@@ -16,6 +16,9 @@ Scope {
   property bool installed: true
   property var profiles: []
   property int openCards: 0
+  // The newest sample of what is connected, kept only while someone looks.
+  property int flowViewers: 0
+  property var flows: null
 
   // What is under way. Leaving is allowed while connecting, so it has a process of its own.
   property string busyUuid: ""
@@ -110,6 +113,10 @@ Scope {
   }
 
   function cardOpened() { openCards++; refresh() }
+  function watchFlows(watching) {
+    flowViewers = Math.max(0, flowViewers + (watching ? 1 : -1))
+    if (flowViewers === 0) flows = null
+  }
   function cardClosed() { openCards = Math.max(0, openCards - 1) }
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
@@ -171,6 +178,15 @@ Scope {
       }
     }
   }
+
+  Process {
+    id: sampler
+    running: root.flowViewers > 0
+    command: ["/usr/bin/python3", "-I", root.helper.replace(/vpn\.py$/, "flows.py")]
+    stdout: SplitParser { onRead: function(line) { if (root.flowViewers > 0) root.flows = Model.parse(line) } }
+    onExited: if (root.flowViewers > 0) { root.flows = { ok: false }; resample.start() }
+  }
+  Timer { id: resample; interval: 3000; onTriggered: sampler.running = Qt.binding(function() { return root.flowViewers > 0 }) }
 
   // NetworkManager says when something changed, so nothing polls while all is quiet.
   Process {

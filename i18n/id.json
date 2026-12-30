@@ -68,5 +68,20 @@
   "error.ipv6": "Di sini hanya alamat IPv4 yang didukung.",
   "error.everything": "Agar semua lewat VPN, pilih “Semua”.",
   "error.no-such-domain": "Domain itu tidak ditemukan.",
-  "error.bad-mtu": "Isi ukuran 576 sampai 1500, atau kosongkan."
+  "error.bad-mtu": "Isi ukuran 576 sampai 1500, atau kosongkan.",
+  "back": "Kembali",
+  "flows": "Lihat alur",
+  "flows.apps": "APLIKASI",
+  "flows.path": "JALUR",
+  "flows.destinations": "TUJUAN",
+  "flows.vpn": "VPN",
+  "flows.direct": "Langsung",
+  "flows.off": "Tidak tersambung",
+  "flows.system": "Sistem",
+  "flows.others": {"other": "%1 lainnya"},
+  "flows.unknown": "kecepatan tidak dapat diukur (UDP)",
+  "flows.waiting": "Membaca koneksi…",
+  "flows.none": "Belum ada yang terhubung saat ini.",
+  "flows.hint": "Titik ke kanan berarti unggah, ke kiri unduh. Garis putus-putus: kecepatan tidak diketahui. Sorot sesuatu untuk melihat alurnya.",
+  "error.flows": "Koneksi tidak dapat dibaca."
 }

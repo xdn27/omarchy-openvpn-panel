@@ -53,12 +53,14 @@ test("a reconnect is offered only when a change waits for one", () => {
 test("both languages have the same strings, and every string that is used", () => {
   const en = JSON.parse(read("i18n/en.json")), id = JSON.parse(read("i18n/id.json"))
   assert.deepEqual(Object.keys(id), Object.keys(en))
+  // Plural entries hold one text per category; each has to take the same values.
+  const forms = (text) => typeof text === "string" ? [text] : Object.values(text)
   for (const key of Object.keys(en))
-    assert.deepEqual(id[key].match(/%\d/g), en[key].match(/%\d/g), key)
+    for (const text of [...forms(id[key]), ...forms(en[key])]) assert.deepEqual(text.match(/%\d/g), forms(en[key])[0].match(/%\d/g), key)
   const codes = [...read("bin/vpn.py").matchAll(/Failure\("([a-z0-9-]+)"/g), ...read("bin/vpn.py").matchAll(/return "([a-z-]+)"$/gm)].map((m) => m[1])
   for (const code of codes) if (!["login", "cancelled"].includes(code)) assert.ok(en["error." + code], code)
-  for (const file of ["Card.qml", "Service.qml", "BarWidget.qml"])
-    for (const [call] of read(file).matchAll(/strings\.t\((?:[^()]|\([^()]*\))*\)/g))
+  for (const file of ["Card.qml", "Service.qml", "BarWidget.qml", "FlowView.qml"])
+    for (const [call] of read(file).matchAll(/strings\.tn?\((?:[^()]|\([^()]*\))*\)/g))
       for (const [, key] of call.matchAll(/"([a-z][A-Za-z.]*[A-Za-z])"/g))
-        if (key.includes(".") || call.startsWith(`strings.t("${key}"`)) assert.ok(en[key] || /^(state|error)$/.test(key), `${file}: ${key}`)
+        if (key.includes(".") || /^strings\.tn?\("/.test(call) && call.includes(`("${key}"`)) assert.ok(en[key] || /^(state|error|flows)$/.test(key), `${file}: ${key}`)
 })

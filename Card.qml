@@ -4,6 +4,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
+import "Flows.js" as Flows
 
 // What the panel shows. The service is handed in, so it can be drawn with a stand-in.
 FocusScope {
@@ -22,6 +23,11 @@ FocusScope {
   readonly property bool busy: service ? service.busy : false
   readonly property bool failed: service !== null && service.error !== "" && (service.errorUuid === "" || service.errorUuid === uuid)
   readonly property bool waitsForReconnect: service !== null && phase === "connected" && service.changed[uuid] === true
+
+  // Sampling runs only while the flows are on screen.
+  readonly property bool watching: visible && page === "flows" && service !== null
+  property var watched: null
+  property var graph: Flows.empty()
 
   signal closeRequested()
   signal leaveRequested()
@@ -61,9 +67,28 @@ FocusScope {
     root.forceActiveFocus()
   }
 
+  function leaveFlows() {
+    page = "main"
+    root.forceActiveFocus()
+  }
+
+  function pointAt(id) { flowView.hovered = id }
+
+  function follow() {
+    if (watched) watched.watchFlows(false)
+    watched = watching ? service : null
+    if (watched) watched.watchFlows(true)
+    graph = Flows.empty()
+  }
+
+  onWatchingChanged: follow()
+  onServiceChanged: if (watched !== (watching ? service : null)) follow()
+  Component.onDestruction: if (watched) watched.watchFlows(false)
+
   function goBack() {
     if (removal.opened) removal.opened = false
     else if (page === "login") leaveLogin()
+    else if (page === "flows") leaveFlows()
     else closeRequested()
   }
 
@@ -76,6 +101,7 @@ FocusScope {
 
   onUuidChanged: {
     if (page === "login") leaveLogin()
+    if (page === "flows" && uuid === "") leaveFlows()
     removal.opened = false
   }
   Keys.onEscapePressed: goBack()
@@ -89,6 +115,9 @@ FocusScope {
       root.openLogin()
     }
     function onImported(uuid) { root.pickedUuid = uuid }
+    function onFlowsChanged() {
+      if (root.watching && root.service.flows) root.graph = Flows.build(root.service.flows, Flows.listedNames(root.profiles), root.graph)
+    }
     function onDone(action) { if (action === "route-add") addressField.text = "" }
   }
 
@@ -194,6 +223,11 @@ FocusScope {
         }
       }
       Action {
+        visible: root.page === "flows"
+        text: strings.t("back")
+        onClicked: root.leaveFlows()
+      }
+      Action {
         visible: root.page === "main"
         enabled: root.phase !== "disconnecting" && (!root.busy || root.phase === "connecting")
         opacity: enabled ? 1 : 0.5
@@ -203,6 +237,19 @@ FocusScope {
           else root.service.disconnect(root.uuid)
         }
       }
+    }
+
+    // --- what is connected right now ---
+
+    FlowView {
+      id: flowView
+      Layout.fillWidth: true
+      visible: root.page === "flows"
+      graph: root.graph
+      failed: root.service !== null && root.service.flows !== null && root.service.flows.ok !== true
+      tunnel: root.profiles.some(function(profile) { return profile.state === "connected" })
+        || root.graph.flows.some(function(flow) { return flow.path === "vpn" })
+      foreground: root.foreground
     }
 
     Problem {
@@ -424,6 +471,11 @@ FocusScope {
         enabled: !root.busy
         text: strings.t("account")
         onClicked: root.openLogin()
+      }
+      Action {
+        visible: root.profile !== null
+        text: strings.t("flows")
+        onClicked: root.page = "flows"
       }
       Item { Layout.fillWidth: true }
       Action {
