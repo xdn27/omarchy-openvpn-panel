@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "xdn27.openvpn-panel",
+  "name": "OpenVPN Panel",
+  "version": "1.0.0",
+  "author": "xdn27",
+  "license": "MIT",
+  "description": "Set up an OpenVPN connection from its .ovpn file, log in, and choose what goes through it",
+  "kinds": [
+    "bar-widget",
+    "service"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "service": "Service.qml"
+  },
+  "barWidget": {
+    "displayName": "OpenVPN Panel",
+    "description": "Set up an OpenVPN connection from its .ovpn file, log in, and choose what goes through it",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

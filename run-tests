@@ -1,0 +1,9 @@
+#!/bin/bash
+# Runs every test side by side. With --docker, also real logins against a throwaway server.
+cd "$(dirname "$0")/tests" || exit 1
+python3 -m unittest test_parsing test_networkmanager & pids=($!)
+node --test . & pids+=($!)
+if [[ $1 == --docker ]]; then OPENVPN_PANEL_E2E=1 python3 -W ignore -m unittest test_connection & pids+=($!); fi
+failed=0
+for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+exit $failed
